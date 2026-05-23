@@ -1,0 +1,71 @@
+// This is your Prisma schema file for the base API template.
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  SUPER_ADMIN @map("super-admin")
+}
+
+enum OtpType {
+  RESET_PASSWORD @map("reset-password")
+  CONFIRM_EMAIL  @map("confirm-email")
+  SET_PASSWORD   @map("set-password")
+}
+
+enum UserModel {
+  USER
+  ADMIN
+}
+
+model User {
+  id                 String   @id @default(cuid())
+  first_name         String?
+  last_name          String?
+  age_range          String?
+  email              String   @unique
+  avatar_url         String?
+  password           String?
+  is_email_confirmed Boolean  @default(false)
+  is_active          Boolean  @default(true)
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Admin {
+  id               String   @id @default(cuid())
+  username         String   @unique
+  email            String   @unique
+  first_name       String?
+  last_name        String?
+  password         String
+  is_active        Boolean  @default(true)
+  role             Role     @default(ADMIN)
+  is_newly_created Boolean  @default(true)
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  @@map("admins")
+}
+
+model Otp {
+  id         String   @id @default(cuid())
+  code       String
+  expires_at DateTime
+  type       OtpType
+  model      UserModel
+  model_id   String
+  created_at DateTime @default(now())
+
+  @@map("otps")
+}
